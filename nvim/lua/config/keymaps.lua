@@ -1,53 +1,74 @@
--- Keymaps are automatically loaded on the VeryLazy event
--- Default keymaps: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Compatible with LazyVim v15+ / Neovim 0.11+
-
+-- Keymaps are loaded on VeryLazy.
 local map = vim.keymap.set
 
--- ─── Insert mode escape ────────────────────────────────────────────────────
 map("i", "jj", "<Esc>", { desc = "Escape insert mode" })
 
--- ─── Code runner (VSCode-style F5 / <leader>rr) ───────────────────────────
--- Runs the current file in a Snacks terminal split (bottom, 30% height).
--- Supports: Python, JS/TS (Node/ts-node), Lua, Shell, Ruby, Go, Rust, C#.
--- For compiled languages (Go, Rust, C#) it uses their standard run commands.
+local function find_project_root(marker, start_dir)
+  local match = vim.fs.find(marker, { path = start_dir, upward = true })[1]
+  return match and vim.fn.fnamemodify(match, ":h") or nil
+end
+
 local function run_file()
-  local ft = vim.bo.filetype
   local file = vim.fn.expand("%:p")
+  if file == "" then
+    vim.notify("Save the file before running it", vim.log.levels.WARN)
+    return
+  end
+
+  local ft = vim.bo.filetype
   local fname = vim.fn.shellescape(file)
-  local dir = vim.fn.shellescape(vim.fn.expand("%:p:h"))
+  local dir = vim.fn.expand("%:p:h")
 
   local runners = {
     python = "python3 " .. fname,
+    php = "php " .. fname,
     javascript = "node " .. fname,
-    typescript = "npx ts-node " .. fname,
+    typescript = "npx tsx " .. fname,
     lua = "lua " .. fname,
     sh = "bash " .. fname,
     bash = "bash " .. fname,
     zsh = "zsh " .. fname,
     ruby = "ruby " .. fname,
-    go = "cd " .. dir .. " && go run " .. fname,
-    rust = "cd " .. dir .. " && cargo script " .. fname,
-    -- C# via dotnet-script: `dotnet tool install -g dotnet-script`
-    cs = "dotnet script " .. fname,
   }
 
   local cmd = runners[ft]
+
+  if ft == "go" then
+    local root = find_project_root("go.mod", dir)
+    cmd = root and ("cd " .. vim.fn.shellescape(root) .. " && go run .") or ("go run " .. fname)
+  elseif ft == "rust" then
+    local root = find_project_root("Cargo.toml", dir)
+    if root then
+      cmd = "cd " .. vim.fn.shellescape(root) .. " && cargo run"
+    else
+      vim.notify("Open a Cargo project to run Rust files", vim.log.levels.WARN)
+      return
+    end
+  elseif ft == "cs" then
+    local project = vim.fs.find(function(name)
+      return name:match("%.csproj$") ~= nil
+    end, { path = dir, upward = true })[1]
+    if project then
+      cmd = "dotnet run --project " .. vim.fn.shellescape(project)
+    else
+      vim.notify("No .csproj found. Open a .NET project to run C# files", vim.log.levels.WARN)
+      return
+    end
+  end
+
   if not cmd then
     vim.notify("No runner configured for filetype: " .. (ft == "" and "(none)" or ft), vim.log.levels.WARN)
     return
   end
 
-  vim.cmd("silent! write") -- save before running
+  vim.cmd("silent! write")
 
-  -- Wrap in a shell that prints a separator + exit code, then waits for a
-  -- keypress so the output stays visible (like VSCode's integrated terminal).
-  local wrapped = string.format(
-    'bash -c \'%s; echo; echo "──── Process exited with code $? ────"; read -n1 -p "Press any key to close..."\'',
-    cmd:gsub("'", "'\\''") -- escape any single-quotes in the command
-  )
+  local script = cmd
+    .. '\nstatus=$?'
+    .. '\nprintf "\\n\\n──── Process exited with code %s ────\\n" "$status"'
+    .. '\nread -r -n 1 -p "Press any key to close..." _'
 
-  Snacks.terminal.open(wrapped, {
+  Snacks.terminal.open("bash -lc " .. vim.fn.shellescape(script), {
     win = {
       position = "bottom",
       height = 0.3,
@@ -58,30 +79,17 @@ end
 map("n", "<F5>", run_file, { desc = "Run current file" })
 map("n", "<leader>rr", run_file, { desc = "Run current file" })
 
--- ─── Formatting ────────────────────────────────────────────────────────────
 map({ "n", "v" }, "<leader>rf", function()
   require("conform").format({ async = true, lsp_fallback = true })
-end, { desc = "Format file/selection" })
+end, { desc = "Format file or selection" })
 
--- ─── Python: explicit runner (kept for backwards compat; F5 also works) ────
-map("n", "<leader>rp", run_file, { desc = "Run Python file" })
-
--- ─── Diagnostic navigation ─────────────────────────────────────────────────
 map("n", "<leader>dj", function()
   vim.diagnostic.jump({ count = 1, float = true })
 end, { desc = "Next diagnostic" })
 
 map("n", "<leader>dk", function()
   vim.diagnostic.jump({ count = -1, float = true })
-end, { desc = "Prev diagnostic" })
+end, { desc = "Previous diagnostic" })
 
--- ─── Live preview (brianhuster/live-preview.nvim) ──────────────────────────
--- Defined here (in lua/config/keymaps.lua) instead of the plugin's own
--- `keys` spec in lua/plugins/web.lua, since keymaps.lua loads on VeryLazy
--- and takes priority over anything plugins try to claim — this sidesteps
--- any lazy-loading/registration weirdness with the plugin spec's `keys`.
--- The plugin spec still declares `cmd = "LivePreview"`, which is what
--- actually creates the :LivePreview command stub at startup; these just
--- call that command.
-map("n", "<leader>vp", "<cmd>LivePreview start<cr>", { desc = "Live Preview: start" })
-map("n", "<leader>vq", "<cmd>LivePreview close<cr>", { desc = "Live Preview: stop" })
+map("n", "<leader>vp", "<cmd>LivePreview start<cr>", { desc = "Start live preview" })
+map("n", "<leader>vq", "<cmd>LivePreview close<cr>", { desc = "Stop live preview" })

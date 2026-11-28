@@ -1,8 +1,6 @@
--- Python language support
--- Compatible with LazyVim v15+ / Neovim 0.11+ / Mason v2
+-- Python: BasedPyright for types, Ruff for linting and formatting.
+-- The LazyVim Python extra is enabled in lazyvim.json.
 return {
-
-  -- ─── Treesitter ───────────────────────────────────────────────────────────
   {
     "nvim-treesitter/nvim-treesitter",
     opts = function(_, opts)
@@ -13,16 +11,11 @@ return {
       })
     end,
   },
-
-  -- ─── LSP: replace pyright with basedpyright ───────────────────────────────
   {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
-        -- Disable the default pyright that lang.python extra enables
         pyright = { enabled = false },
-
-        -- basedpyright: strict, modern drop-in pyright replacement
         basedpyright = {
           settings = {
             basedpyright = {
@@ -35,8 +28,6 @@ return {
             },
           },
         },
-
-        -- ruff LSP: linting + import sorting; disable hover (basedpyright owns it)
         ruff = {
           on_attach = function(client)
             client.server_capabilities.hoverProvider = false
@@ -45,8 +36,6 @@ return {
       },
     },
   },
-
-  -- ─── Mason v2: correct org name + package names ───────────────────────────
   {
     "mason-org/mason.nvim",
     opts = function(_, opts)
@@ -54,41 +43,18 @@ return {
       vim.list_extend(opts.ensure_installed, {
         "basedpyright",
         "ruff",
-        "black",
         "debugpy",
-        "mypy",
       })
     end,
   },
-
-  -- ─── Formatting ───────────────────────────────────────────────────────────
   {
     "stevearc/conform.nvim",
     opts = {
       formatters_by_ft = {
-        python = { "ruff_format", "black", stop_after_first = true },
-      },
-      formatters = {
-        ruff_format = {
-          command = "ruff",
-          args = { "format", "--stdin-filename", "$FILENAME", "-" },
-          stdin = true,
-        },
+        python = { "ruff_format" },
       },
     },
   },
-
-  -- ─── Linting ──────────────────────────────────────────────────────────────
-  {
-    "mfussenegger/nvim-lint",
-    opts = {
-      linters_by_ft = {
-        python = { "ruff" },
-      },
-    },
-  },
-
-  -- ─── DAP: Python debugger ─────────────────────────────────────────────────
   {
     "mfussenegger/nvim-dap",
     dependencies = { "mfussenegger/nvim-dap-python" },
@@ -102,27 +68,25 @@ return {
         function()
           require("dap-python").test_method()
         end,
-        desc = "Debug method",
+        desc = "Debug Python method",
       },
       {
         "<leader>dPc",
         function()
           require("dap-python").test_class()
         end,
-        desc = "Debug class",
+        desc = "Debug Python class",
       },
       {
         "<leader>dPs",
         function()
           require("dap-python").debug_selection()
         end,
-        desc = "Debug selection",
+        desc = "Debug Python selection",
         mode = "v",
       },
     },
   },
-
-  -- ─── Virtual-env switcher ─────────────────────────────────────────────────
   {
     "linux-cultist/venv-selector.nvim",
     branch = "regexp",
@@ -132,8 +96,8 @@ return {
     },
     cmd = "VenvSelect",
     keys = {
-      { "<leader>cv", "<cmd>VenvSelect<cr>", desc = "Select VirtualEnv" },
-      { "<leader>cV", "<cmd>VenvSelectCached<cr>", desc = "Use cached VirtualEnv" },
+      { "<leader>cv", "<cmd>VenvSelect<cr>", desc = "Select Python virtual environment" },
+      { "<leader>cV", "<cmd>VenvSelectCached<cr>", desc = "Use cached Python environment" },
     },
     opts = {
       settings = {
