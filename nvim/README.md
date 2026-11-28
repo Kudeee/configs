@@ -14,6 +14,8 @@ Language extras are enabled in `lazyvim.json`:
 | HTML / CSS / SCSS | html, cssls, Emmet | Prettier | LSP diagnostics |
 | Tailwind CSS | Tailwind CSS language server | Prettier | LSP diagnostics |
 | C# / .NET | OmniSharp | CSharpier | .NET debugger |
+| Go | gopls | gofmt / goimports | LSP diagnostics |
+| Rust | rust-analyzer | rustfmt | Cargo tooling |
 | JSON / YAML | jsonls, yamlls | Prettier | LSP diagnostics |
 | Lua | lua_ls (LazyVim) | StyLua | LSP diagnostics |
 | RASI | Treesitter parser | — | — |
