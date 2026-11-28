@@ -12,6 +12,7 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
     os.exit(1)
   end
 end
+
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
@@ -20,10 +21,12 @@ require("lazy").setup({
     { import = "plugins" },
   },
   defaults = {
-    lazy = false,
+    lazy = true,
     version = false,
   },
-  install = { colorscheme = { "catppuccin", "tokyonight", "habamax" } },
+  install = {
+    colorscheme = { "catppuccin", "tokyonight", "habamax" },
+  },
   checker = {
     enabled = true,
     notify = false,
@@ -39,10 +42,4 @@ require("lazy").setup({
       },
     },
   },
-  -- Ensure lazy.nvim uses the new mason-org location.
-  -- This prevents the "plugin was renamed" warning that fires when our plugin
-  -- files (web.lua, python.lua) override mason opts under the new org name
-  -- while LazyVim core still tracks it internally.
-  -- LazyVim v15+ already uses mason-org internally, so no extra shim needed —
-  -- just make sure none of your plugin files reference williamboman/mason.nvim.
 })
