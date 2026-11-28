@@ -1,7 +1,6 @@
 -- Keymaps are loaded on VeryLazy.
 local map = vim.keymap.set
 
--- A quick, easy-to-remember insert-mode escape.
 map("i", "jj", "<Esc>", { desc = "Escape insert mode" })
 
 local function find_project_root(marker, start_dir)
@@ -9,8 +8,6 @@ local function find_project_root(marker, start_dir)
   return match and vim.fn.fnamemodify(match, ":h") or nil
 end
 
--- Run the current file in a bottom Snacks terminal.
--- Project-based languages use their normal project runner.
 local function run_file()
   local file = vim.fn.expand("%:p")
   if file == "" then
@@ -48,7 +45,9 @@ local function run_file()
       return
     end
   elseif ft == "cs" then
-    local project = vim.fs.find("*.csproj", { path = dir, upward = true })[1]
+    local project = vim.fs.find(function(name)
+      return name:match("%.csproj$") ~= nil
+    end, { path = dir, upward = true })[1]
     if project then
       cmd = "dotnet run --project " .. vim.fn.shellescape(project)
     else
@@ -84,7 +83,6 @@ map({ "n", "v" }, "<leader>rf", function()
   require("conform").format({ async = true, lsp_fallback = true })
 end, { desc = "Format file or selection" })
 
--- Diagnostic navigation.
 map("n", "<leader>dj", function()
   vim.diagnostic.jump({ count = 1, float = true })
 end, { desc = "Next diagnostic" })
@@ -93,6 +91,5 @@ map("n", "<leader>dk", function()
   vim.diagnostic.jump({ count = -1, float = true })
 end, { desc = "Previous diagnostic" })
 
--- Live preview for web files.
 map("n", "<leader>vp", "<cmd>LivePreview start<cr>", { desc = "Start live preview" })
 map("n", "<leader>vq", "<cmd>LivePreview close<cr>", { desc = "Stop live preview" })
