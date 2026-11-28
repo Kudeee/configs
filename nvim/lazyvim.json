@@ -1,9 +1,11 @@
 {
   "extras": [
     "lang.dotnet",
+    "lang.go",
     "lang.json",
     "lang.php",
     "lang.python",
+    "lang.rust",
     "lang.typescript",
     "lang.yaml"
   ],
