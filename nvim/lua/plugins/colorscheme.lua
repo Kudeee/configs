@@ -69,7 +69,7 @@ return {
     event = "VeryLazy",
     opts = function(_, opts)
       opts.options = vim.tbl_deep_extend("force", opts.options or {}, {
-        theme = "catppuccin",
+        theme = "catppuccin-nvim",
         globalstatus = true,
         component_separators = { left = "│", right = "│" },
         section_separators = { left = "", right = "" },
