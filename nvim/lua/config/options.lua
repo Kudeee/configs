@@ -1,8 +1,9 @@
 -- Options are loaded before lazy.nvim starts.
 -- LazyVim provides the base defaults; keep only personal overrides here.
 
--- Use Intelephense for PHP instead of the default Phpactor server.
+-- Prefer Intelephense for PHP and BasedPyright for Python.
 vim.g.lazyvim_php_lsp = "intelephense"
+vim.g.lazyvim_python_lsp = "basedpyright"
 
 -- Diagnostics: keep the buffer quiet and put details in the float.
 vim.diagnostic.config({
