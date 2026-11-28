@@ -1,6 +1,11 @@
 {
   "extras": [
-
+    "lang.dotnet",
+    "lang.json",
+    "lang.php",
+    "lang.python",
+    "lang.typescript",
+    "lang.yaml"
   ],
   "news": {
     "NEWS.md": "11866"
