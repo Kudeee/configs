@@ -30,7 +30,6 @@ return {
         },
         ruff = {
           on_attach = function(client)
-            -- Let BasedPyright provide hover documentation.
             client.server_capabilities.hoverProvider = false
           end,
         },
@@ -60,21 +59,8 @@ return {
     "mfussenegger/nvim-dap",
     dependencies = { "mfussenegger/nvim-dap-python" },
     config = function()
-      local dap = require("dap")
       local debugpy = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python"
-
       require("dap-python").setup(debugpy)
-
-      -- The PHP extra provides the adapter; this adds a ready-to-use
-      -- Xdebug listener configuration.
-      dap.configurations.php = {
-        {
-          type = "php",
-          request = "launch",
-          name = "Listen for Xdebug",
-          port = 9003,
-        },
-      }
     end,
     keys = {
       {
